@@ -1,33 +1,52 @@
-# gestao_universidade
+# Gestão Universitária — Projeto Final de POO
 
-Sistema de Gestão de Universidade desenvolvido como Projeto Final de Programação Orientada a Objetos. Permite gerenciar alunos, professores, departamentos, cursos, disciplinas, turmas, matrículas e avaliações, com interface gráfica e persistência em arquivo.
+Sistema de **gestão de universidade** desenvolvido em grupo como **Projeto Final da disciplina de Programação Orientada a Objetos (POO)**.
+O objetivo do trabalho foi modelar um problema real com orientação a objetos e implementá-lo em Java,
+aplicando herança, classes abstratas, polimorfismo, interfaces, composição, agregação, encapsulamento,
+exceções customizadas, persistência em arquivo e interface gráfica com `javax.swing`.
 
-Projeto 100% Java, com interface em `javax.swing`.
+O sistema permite que a **Secretaria** gerencie alunos, professores, departamentos, cursos, disciplinas,
+turmas, matrículas e notas.
+
+![Tela de Alunos](docs/screenshots/readme/tela_alunos.png)
+
+> Repositório original do grupo: [ordePJoao/gestao_universidade](https://github.com/ordePJoao/gestao_universidade).
+> Esta cópia mantém o histórico completo de commits, com a autoria de cada integrante.
 
 ## Funcionalidades
 
-* Cadastro, listagem, edição e exclusão de alunos, professores, cursos, disciplinas e turmas
+* Cadastro, listagem, edição e exclusão de alunos, professores, departamentos, cursos, disciplinas e turmas
+* Matrícula acadêmica do aluno gerada automaticamente (ano + curso + número, ex.: `2026BSI4821`)
+* Busca de aluno por matrícula, CPF ou nome
+* Vínculo de disciplinas a cursos e de professores a departamentos
 * Matrícula de alunos em turmas, com controle de vagas
-* Lançamento de notas e cálculo de média
-* Tratamento de erros com exceções customizadas
-* Salvamento e carregamento automático dos dados
+* Lançamento de notas, cálculo de média e situação (aprovado/reprovado)
+* Tratamento de erros com exceções customizadas, exibidas em `JOptionPane`
+* Salvamento e carregamento automático dos dados (pergunta se deseja salvar ao fechar)
 
 ## Tecnologias
 
 * Java 17
 * Maven
-* Swing (`javax.swing`)
+* Swing (`javax.swing`) e AWT (`java.awt`)
 * Serialização nativa (`java.io`)
+* JUnit 5 (testes)
 
 ## Como executar
 
 Requisitos: JDK 17 ou superior e Maven instalados.
 
 ```bash
-git clone https://github.com/SEU-USUARIO/gestao-universidade-poo.git
-cd gestao-universidade-poo
+git clone https://github.com/LHAMA-prog/ProjetoPOO-Gestao-Universidade.git
+cd ProjetoPOO-Gestao-Universidade
 mvn clean package
 java -jar target/gestao-universidade-1.0.jar
+```
+
+Para rodar apenas os testes:
+
+```bash
+mvn test
 ```
 
 ## Estrutura do projeto
@@ -36,56 +55,61 @@ java -jar target/gestao-universidade-1.0.jar
 src/main/java/br/edu/universidade/
 ├── Main.java
 ├── model/          Entidades do domínio (Pessoa, Aluno, Professor, Curso, Turma, Matricula...)
-├── service/        Regras de negócio
 ├── persistence/    Salvar e carregar dados
 ├── exception/      Exceções customizadas
 └── view/           Telas Swing
+src/test/java/      Testes unitários (JUnit 5)
 data/               Arquivo de dados gerado em execução
-docs/               UML, relatório, screenshots e apresentação
+docs/               UML, casos de uso, relatório e screenshots
 ```
+
+## Modelagem
+
+* Diagrama de classes: `docs/uml/gestao_universidade - DIAGRAMA DE CLASSES.pdf`
+* Diagrama de casos de uso: `docs/uml/casos_de_uso.pdf`
 
 ## Conceitos de POO aplicados
 
 * **Herança:** `Pessoa` (abstrata) é a base de `Aluno` e `Professor`
-* **Polimorfismo:** `getIdent()` e `exibirDados()` se comportam de forma diferente em cada subclasse
-* **Interface:** `Exibivel`
-* **Agregação:** `Universidade`, `Curso` e `Disciplina`
+* **Classe abstrata e polimorfismo:** `getIdent()` e `exibirDados()` se comportam de forma diferente em cada subclasse
+* **Interfaces:** `Exibivel` (domínio) e `Atualizavel` (telas que recarregam ao abrir a aba)
+* **Agregação:** `Universidade`, `Curso` e `Disciplina`; `Departamento` e `Professor`
 * **Composição:** `Matricula` e `Avaliacao`
-* **Encapsulamento:** atributos privados com acesso por getters e setters
-* **Exceções customizadas:** pacote `exception` com hierarquia baseada em `UniversidadeException`:
-  * `NotaInvalidaException`: lançada quando uma nota informada não está no intervalo de 0.0 a 10.0.
-  * `MatriculaDuplicadaException`: lançada ao tentar matricular um aluno que já possui vínculo ativo na mesma turma.
-  * `TurmaCheiaException`: lançada quando uma turma não possui vagas disponíveis para nova matrícula.
-  * `AlunoNaoEncontradoException`: lançada quando uma consulta por identificador ou matrícula não localiza o aluno.
-  * `CpfInvalidoException`: lançada quando um CPF informado não atende aos requisitos e dígitos válidos.
+* **Encapsulamento:** atributos privados e coleções devolvidas como listas imutáveis
+* **Exceções customizadas:** pacote `exception`, com hierarquia baseada em `UniversidadeException`:
+  * `NotaInvalidaException`: nota fora do intervalo de 0.0 a 10.0.
+  * `MatriculaDuplicadaException`: aluno já possui vínculo ativo na mesma turma.
+  * `TurmaCheiaException`: turma sem vagas disponíveis.
+  * `AlunoNaoEncontradoException`: consulta por matrícula não localiza o aluno.
+  * `CpfInvalidoException`: prevista para CPF inválido (a conferência dos dígitos verificadores ainda não é aplicada no cadastro).
 
-## Persistência de Dados
+## Persistência de dados
 
-O sistema utiliza **serialização binária nativa do Java** (`ObjectOutputStream` e `ObjectInputStream`) para salvar e carregar o estado da aplicação.
+O sistema usa **serialização binária nativa do Java** (`ObjectOutputStream` e `ObjectInputStream`).
 
-* **Arquivo de armazenamento:** `data/universidade.dat`
-* **Objeto raiz:** A classe `Universidade` atua como ponto de entrada único, persistindo em cascata todas as listas e entidades vinculadas a ela.
-* **Regra para classes de domínio:** Todas as classes de modelo armazenadas direta ou indiretamente em `Universidade` (como `Aluno`, `Professor`, `Curso`, `Disciplina`, etc.) devem obrigatoriamente implementar `java.io.Serializable` e declarar o identificador de versão:
+* **Arquivo:** `data/universidade.dat` (gerado em cada máquina e ignorado pelo Git)
+* **Objeto raiz:** `Universidade`, que guarda todas as listas e entidades do sistema
+* **Regra:** toda classe de modelo implementa `java.io.Serializable` e declara `serialVersionUID`
+* **Primeira execução:** se o arquivo não existir, o sistema inicia com uma `Universidade` vazia
 
-  ```java
-  private static final long serialVersionUID = 1L;
-  ```
+## Equipe e organização
 
-* **Primeira execução:** se o arquivo não existir, o sistema inicia com uma `Universidade` vazia.
-* **Controle de versão:** o arquivo `data/universidade.dat` é ignorado pelo Git (`.gitignore`), pois é gerado em cada máquina.
+Projeto desenvolvido por um grupo de 8 integrantes, com papéis P1 a P8, tasks no GitHub Issues,
+uma branch por task (`feature/#N-descricao`) e Pull Requests revisados por outra pessoa antes do merge na `develop`.
 
-## Convenção de trabalho
+Integrantes no GitHub: [@ordePJoao](https://github.com/ordePJoao), [@graziellelaura](https://github.com/graziellelaura),
+[@LHAMA-prog](https://github.com/LHAMA-prog), [@Lethicia-almzd](https://github.com/Lethicia-almzd),
+[@mouraleticia](https://github.com/mouraleticia), [@luiz-sonoda](https://github.com/luiz-sonoda) e
+[@fredcatro](https://github.com/fredcatro).
 
-* Uma branch por task: `feature/#N-descricao`
-* Nunca commitar direto na `main` ou na `develop`
-* Pull Request para `develop`, revisado por outra pessoa
-* Mensagens de commit curtas e no imperativo: `Adiciona classe Aluno`
-* Nenhum dado de execução ou credencial no repositório
+### Minha participação (P7 — Isac Alves, @LHAMA-prog)
 
-## Documentação
+* **Task #15:** esqueleto Swing das telas de Aluno e Professor e menu da tela principal
+* **Task #18:** tela principal com uma única instância de `Universidade` compartilhada entre as telas,
+  salvar (Ctrl+S, menu e botão), pergunta "deseja salvar?" ao fechar e interface `Atualizavel`
+* **Task #19:** telas de Aluno e Professor ligadas ao núcleo: cadastro, listagem em `JTable`,
+  edição, exclusão, validações e mensagens de erro em `JOptionPane`
 
-* UML de classes: `docs/uml/`
-* Relatório em PDF: `docs/relatorio/`
-* Screenshots: `docs/screenshots/`
+Documentação detalhada da minha parte: [`docs/relatorio/p7_telas_aluno_professor_navegacao.md`](docs/relatorio/p7_telas_aluno_professor_navegacao.md)
 
-______________________________________________
+![Tela de Turmas](docs/screenshots/readme/tela_turmas.png)
